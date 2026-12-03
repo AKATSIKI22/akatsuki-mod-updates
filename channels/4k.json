@@ -2,10 +2,10 @@
   "Schema": 1,
   "Product": "AKATSUKI MOD",
   "Component": "akatsuki.4k",
-  "Version": "1.2.0",
+  "Version": "1.2.1",
   "GameVersions": [
     "2.4.2.1"
   ],
-  "PackageUrl": "https://github.com/AKATSIKI22/akatsuki-mod-updates/releases/download/v1.2.0/AKATSUKI_4K_1.2.0.zip",
-  "Sha256": "7fd3eebb8dbd6825247ea4277b7af5015c6e27ba496c2dcdf6be9168a0f93662"
+  "PackageUrl": "https://github.com/AKATSIKI22/akatsuki-mod-updates/releases/download/v1.2.1/AKATSUKI_4K_1.2.1.zip",
+  "Sha256": "df5588264b835f2b869d2bc2ebddf2c8c3fbe0fd2a0434a3dd65a67e83e32934"
 }
