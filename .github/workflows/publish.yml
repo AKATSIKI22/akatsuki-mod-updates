@@ -1,0 +1,117 @@
+name: Build and publish AKATSUKI MOD
+on:
+  push:
+    branches: [main]
+    paths: ['.release/**', '.github/workflows/publish.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: publish-akatsuki
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      DOTNET_CLI_TELEMETRY_OPTOUT: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.428'
+      - name: Reconstruct and verify source archive
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $meta=Get-Content .release/release.json -Raw | ConvertFrom-Json
+          $archive=Join-Path $env:RUNNER_TEMP ('AKATSUKI_MOD_'+$meta.Version+'_Source.zip')
+          $stream=[IO.File]::Create($archive)
+          try { for($i=0;$i -lt $meta.PartCount;$i++) { $part=[IO.File]::ReadAllBytes((Join-Path $PWD ('.release/source/part-{0:D3}.bin' -f $i))); $stream.Write($part,0,$part.Length) } } finally { $stream.Dispose() }
+          if((Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $meta.SourceSha256) { throw 'Source SHA256 mismatch' }
+          $sourceRoot=Join-Path $env:RUNNER_TEMP 'source'
+          Expand-Archive -LiteralPath $archive -DestinationPath $sourceRoot
+          $project=Get-ChildItem -LiteralPath $sourceRoot -Filter INQ_Pack_Installer.csproj -Recurse | Select-Object -First 1
+          if(!$project) { throw 'Project missing' }
+          "SOURCE_DIR=$($project.Directory.FullName)" >> $env:GITHUB_ENV
+          "SOURCE_ARCHIVE=$archive" >> $env:GITHUB_ENV
+      - name: Build installer
+        shell: pwsh
+        run: |
+          & (Join-Path $env:SOURCE_DIR 'Build.ps1')
+          if($LASTEXITCODE -ne 0) { throw 'Build failed' }
+      - name: Verify package and updater
+        shell: pwsh
+        run: |
+          $exe=Join-Path $env:SOURCE_DIR 'artifacts/AKATSUKI_MOD.exe'
+          foreach($test in @('package','updater')) {
+            $report=Join-Path $env:RUNNER_TEMP ($test+'-verification.json')
+            $p=Start-Process -FilePath $exe -ArgumentList @('--verify-'+$test, ('"'+$report+'"')) -Wait -PassThru -WindowStyle Hidden
+            if($p.ExitCode -ne 0) { throw "Verification failed: $test ($($p.ExitCode))" }
+            $result=Get-Content $report -Raw | ConvertFrom-Json
+            if(!$result.passed) { throw "Verification report failed: $test" }
+          }
+      - name: Prepare release assets
+        shell: pwsh
+        run: |
+          $meta=Get-Content .release/release.json -Raw | ConvertFrom-Json
+          $out=Join-Path $env:RUNNER_TEMP 'release'
+          & (Join-Path $env:SOURCE_DIR 'Make-Release.ps1') -Version $meta.Version -GameVersions $meta.GameVersions -InstallerPath (Join-Path $env:SOURCE_DIR 'artifacts/AKATSUKI_MOD.exe') -NotesFile (Join-Path $env:SOURCE_DIR 'CHANGELOG_1.2_RU.txt') -SupportUrl $meta.SupportUrl -OutputDirectory $out
+          Copy-Item -LiteralPath $env:SOURCE_ARCHIVE -Destination $out
+          Copy-Item -LiteralPath (Join-Path $env:RUNNER_TEMP 'package-verification.json'),(Join-Path $env:RUNNER_TEMP 'updater-verification.json') -Destination $out
+          $lines=Get-ChildItem -LiteralPath $out -File | Sort-Object Name | ForEach-Object { (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()+'  '+$_.Name }
+          $lines | Set-Content (Join-Path $out 'SHA256SUMS.txt') -Encoding utf8NoBOM
+          "RELEASE_DIR=$out" >> $env:GITHUB_ENV
+      - name: Publish release
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $meta=Get-Content .release/release.json -Raw | ConvertFrom-Json
+          $tag='v'+$meta.Version
+          $releases=gh api "repos/$env:GH_REPO/releases" | ConvertFrom-Json
+          if($LASTEXITCODE -ne 0) { throw 'Cannot list releases' }
+          $existing=@($releases | Where-Object tag_name -eq $tag)
+          if($existing.Count -gt 0 -and !$existing[0].draft) { throw 'Refusing to replace a published release' }
+          if($existing.Count -eq 0) {
+            gh release create $tag --draft --title ('AKATSUKI MOD '+$meta.Version) --notes-file (Join-Path $env:RELEASE_DIR 'CHANGELOG_RU.txt') --target $env:GITHUB_SHA
+            if($LASTEXITCODE -ne 0) { throw 'Cannot create draft' }
+          }
+          $assets=@(Get-ChildItem -LiteralPath $env:RELEASE_DIR -File | ForEach-Object FullName)
+          gh release upload $tag @assets --clobber
+          if($LASTEXITCODE -ne 0) { throw 'Cannot upload assets' }
+          gh release edit $tag --draft=false --latest --notes-file (Join-Path $env:RELEASE_DIR 'CHANGELOG_RU.txt')
+          if($LASTEXITCODE -ne 0) { throw 'Cannot publish release' }
+      - name: Verify public downloads and activate update channel
+        shell: pwsh
+        run: |
+          $ErrorActionPreference='Stop'
+          $meta=Get-Content .release/release.json -Raw | ConvertFrom-Json
+          $verify=Join-Path $env:RUNNER_TEMP 'public-verification'
+          New-Item -ItemType Directory -Path $verify | Out-Null
+          foreach($asset in Get-ChildItem -LiteralPath $env:RELEASE_DIR -File) {
+            $url='https://github.com/'+$env:GH_REPO+'/releases/download/v'+$meta.Version+'/'+$asset.Name
+            $target=Join-Path $verify $asset.Name
+            Invoke-WebRequest -Uri $url -OutFile $target -MaximumRetryCount 3 -RetryIntervalSec 3
+            if((Get-FileHash $target).Hash -ne (Get-FileHash $asset.FullName).Hash) { throw ('Public SHA256 mismatch: '+$asset.Name) }
+          }
+          New-Item -ItemType Directory -Path channels -Force | Out-Null
+          Copy-Item (Join-Path $env:RELEASE_DIR 'AKATSUKI_MOD_Update.json') channels/stable.json -Force
+          Copy-Item (Join-Path $env:RELEASE_DIR 'AKATSUKI_4K_Update.json') channels/4k.json -Force
+          Copy-Item .release/README_READY.md README.md -Force
+          Copy-Item (Join-Path $env:SOURCE_DIR 'PUBLISHING_RU.txt') PUBLISHING_RU.txt -Force
+          Copy-Item (Join-Path $env:SOURCE_DIR 'THIRD_PARTY_NOTICES.txt') THIRD_PARTY_NOTICES.txt -Force
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add channels/stable.json channels/4k.json README.md PUBLISHING_RU.txt THIRD_PARTY_NOTICES.txt
+          git commit -m ('Activate verified AKATSUKI MOD '+$meta.Version+' update channel')
+          if($LASTEXITCODE -ne 0) { throw 'Cannot commit channel' }
+          git push origin HEAD:main
+          if($LASTEXITCODE -ne 0) { throw 'Cannot activate channel' }
+      - name: Keep verification reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: verification-reports
+          path: ${{ runner.temp }}/*-verification.json
