@@ -1,9 +1,10 @@
 {
-  "Version": "1.2.0",
+  "Version": "1.2.1",
   "GameVersions": [
     "2.4.2.1"
   ],
   "SourceSha256": "0ea23030d14ea243445a11eecb151daee74c8329bc60c0bc7ae9bfd9a60b1ad1",
   "PartCount": 96,
-  "SupportUrl": "https://github.com/AKATSIKI22/akatsuki-mod-updates#support"
+  "SupportUrl": "https://github.com/AKATSIKI22/akatsuki-mod-updates#support",
+  "NotesFile": "CHANGELOG_1.2.1_RU.txt"
 }

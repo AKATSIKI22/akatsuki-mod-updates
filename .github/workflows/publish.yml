@@ -27,14 +27,27 @@ jobs:
         run: |
           $ErrorActionPreference='Stop'
           $meta=Get-Content .release/release.json -Raw | ConvertFrom-Json
-          $archive=Join-Path $env:RUNNER_TEMP ('AKATSUKI_MOD_'+$meta.Version+'_Source.zip')
-          $stream=[IO.File]::Create($archive)
+          $baseArchive=Join-Path $env:RUNNER_TEMP 'base-source.zip'
+          $stream=[IO.File]::Create($baseArchive)
           try { for($i=0;$i -lt $meta.PartCount;$i++) { $part=[IO.File]::ReadAllBytes((Join-Path $PWD ('.release/source/part-{0:D3}.bin' -f $i))); $stream.Write($part,0,$part.Length) } } finally { $stream.Dispose() }
-          if((Get-FileHash $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $meta.SourceSha256) { throw 'Source SHA256 mismatch' }
+          if((Get-FileHash $baseArchive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $meta.SourceSha256) { throw 'Source SHA256 mismatch' }
           $sourceRoot=Join-Path $env:RUNNER_TEMP 'source'
-          Expand-Archive -LiteralPath $archive -DestinationPath $sourceRoot
+          Expand-Archive -LiteralPath $baseArchive -DestinationPath $sourceRoot
           $project=Get-ChildItem -LiteralPath $sourceRoot -Filter INQ_Pack_Installer.csproj -Recurse | Select-Object -First 1
           if(!$project) { throw 'Project missing' }
+          $sourceDir=$project.Directory.FullName
+          $overrides=Join-Path $PWD '.release/overrides'
+          if(Test-Path -LiteralPath $overrides) {
+            foreach($file in Get-ChildItem -LiteralPath $overrides -File -Recurse) {
+              $relative=[IO.Path]::GetRelativePath($overrides,$file.FullName)
+              $target=[IO.Path]::GetFullPath((Join-Path $sourceDir $relative))
+              if(!$target.StartsWith($sourceDir+[IO.Path]::DirectorySeparatorChar,[StringComparison]::OrdinalIgnoreCase)) { throw 'Invalid source override path' }
+              [IO.Directory]::CreateDirectory([IO.Path]::GetDirectoryName($target)) | Out-Null
+              Copy-Item -LiteralPath $file.FullName -Destination $target -Force
+            }
+          }
+          $archive=Join-Path $env:RUNNER_TEMP ('AKATSUKI_MOD_'+$meta.Version+'_Source.zip')
+          [IO.Compression.ZipFile]::CreateFromDirectory($sourceDir,$archive,[IO.Compression.CompressionLevel]::Optimal,$false)
           "SOURCE_DIR=$($project.Directory.FullName)" >> $env:GITHUB_ENV
           "SOURCE_ARCHIVE=$archive" >> $env:GITHUB_ENV
       - name: Build installer
@@ -58,7 +71,7 @@ jobs:
         run: |
           $meta=Get-Content .release/release.json -Raw | ConvertFrom-Json
           $out=Join-Path $env:RUNNER_TEMP 'release'
-          & (Join-Path $env:SOURCE_DIR 'Make-Release.ps1') -Version $meta.Version -GameVersions $meta.GameVersions -InstallerPath (Join-Path $env:SOURCE_DIR 'artifacts/AKATSUKI_MOD.exe') -NotesFile (Join-Path $env:SOURCE_DIR 'CHANGELOG_1.2_RU.txt') -SupportUrl $meta.SupportUrl -OutputDirectory $out
+          & (Join-Path $env:SOURCE_DIR 'Make-Release.ps1') -Version $meta.Version -GameVersions $meta.GameVersions -InstallerPath (Join-Path $env:SOURCE_DIR 'artifacts/AKATSUKI_MOD.exe') -NotesFile (Join-Path $env:SOURCE_DIR $meta.NotesFile) -SupportUrl $meta.SupportUrl -OutputDirectory $out
           Copy-Item -LiteralPath $env:SOURCE_ARCHIVE -Destination $out
           Copy-Item -LiteralPath (Join-Path $env:RUNNER_TEMP 'package-verification.json'),(Join-Path $env:RUNNER_TEMP 'updater-verification.json') -Destination $out
           $lines=Get-ChildItem -LiteralPath $out -File | Sort-Object Name | ForEach-Object { (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()+'  '+$_.Name }
