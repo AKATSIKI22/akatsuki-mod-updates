@@ -1,0 +1,96 @@
+AKATSUKI MOD — сведения об исходных компонентах
+
+AKATSUKI MOD — пользовательское название и оформление сборки.
+Брендирование интерфейса не означает, что код всех входящих модов написан
+создателем AKATSUKI. Идентификаторы пакетов и метаданные авторов сохранены.
+Файлы модов не изменялись для удаления авторства.
+
+Основа установщика: INQ Pack 7.9; автор установщика INQ, copyright 2026.
+Исходный файл предоставлен пользователем: INQ_Pack_Installer_7.9_Atgujel.exe.
+Полный текст лицензии основы приведён ниже и в LICENSE_INQ.txt.
+
+Компонент AKATSUKI 4K использует phantasm.interface_scale.wotmod (Phantasm),
+извлечённый из предоставленного пользователем JovesModPack_WG_2.4.2.0_v101.3.exe.
+Оригинальный SHA256: fcee459cf1dd16545bf1f5d485d21a67e367d5a722dcd740448413a737665148.
+В AKATSUKI добавлены выбор 150/175/200%, сохранение настроек, упаковка,
+проверка обновлений и отдельный канал получения новых выпусков компонента.
+Это интеграция существующего мода, а не заявление об авторстве его кода.
+
+Исходные имена авторов из каталога основы (внутренний ID — автор):
+MAIN\sights\taipan — PROTANKI
+MAIN\sights\whiteSight — PROTANKI
+MAIN\sights\overCross — zayaz / Andre_V
+MAIN\sights\responsiveReticle — pruszko
+MAIN\sights\reticleSize — pruszko
+MAIN\sights\betterReticleSize — Jak_Atackka
+MAIN\sights\gunconstraints — Phantasm
+MAIN\sights\distanceMarker — pruszko
+MAIN\sights\reductionTimer — UnderPressurePH7
+MAIN\PMOD\cinematicFreecam — gravity
+MAIN\sights\balCalcMod — Aslain
+MAIN\sights\autoAimIndicationPlus — Aslain
+MAIN\sights\dynamicFlashlight — gravity
+MAIN\sense\wotboosters — Aslain
+MAIN\stats\MOE — lebwa
+MAIN\stats\calculationElo — UnderPressurePH7
+MAIN\stats\tomatoGG — POLIROID
+MAIN\info\achievementNotification — pruszko
+MAIN\info\enemyAnnouncer — PROTANKI
+MAIN\info\battleEquipment — Kurzdor
+MAIN\info\destroyedPosition — Kurzdor
+MAIN\garage\hangarClock — UnderPressurePH7
+MAIN\garage\Equipment\inqDemount — BLOODY & INQ
+MAIN\garage\hangMan — Aslain
+MAIN\garage\crewSkillsPanel — Z4imon
+MAIN\garage\battleHits — POLIROID
+MAIN\garage\vehicleStatInspector — Z4imon
+MAIN\garage\replayManager — POLIROID
+MAIN\garage\oldBattleResults — cilda
+MAIN\garage\oldHangarInterface — Renovo
+MAIN\garage\camoSelector — gravity
+MAIN\garage\exteriorStudio — gravity
+MAIN\garage\battleResultUnanonymizer — gravity
+MAIN\garage\PetGiftAutoClaim — gravity
+MAIN\garage\autoVoucherScratcher — gravity
+MAIN\garage\crewBookAutoClaim — gravity
+MAIN\garage\eliteLevelsRemover — Kurzdor
+MAIN\garage\extraStyleFilters — Kurzdor
+MAIN\gfx\skyDome\skyRain — INQ
+MAIN\gfx\winter — INQ
+MAIN\gfx\skyDome\nightSkyEdit — Aslain
+MAIN\gfx\damageStickers — PROTANKI
+MAIN\gfx\outliningColors — Kurzdor
+MAIN\gfx\purpleTrees — Malicious_Melissa
+MAIN\gfx\whiteTracks — UnderPressurePH7
+MAIN\gfx\whiteCorpses — UnderPressurePH7
+MAIN\gfx\cleanCamo — gravity
+MAIN\gfx\cleanCamoSd — gravity
+MAIN\sound\hitmarkerPro — Aslain
+MAIN\sound\voiceovers\disableSpecialVoices — ridd
+MAIN\sound\pre24Sounds — gravity
+MAIN\system\iyouxinScaling — POLIROID
+MAIN\system\regionChanger — INQ
+MAIN\system\discordPresence — Kurzdor
+MAIN\system\invitesManager — OldSkool
+MAIN\system\chatTranslator — ju1ion
+
+Дополнительно: компоненты PMOD — POLIROID; WN8WithoutXVM — UnderPressurePH7 & INQ;
+базовые API — Aslain, izeberg, POLIROID, OpenWG. Остальные метаданные и лицензии
+сохраняются в исходных пакетах и документации их авторов. Лицензия установщика
+не заменяет лицензии независимых модов. Публичное распространение собственных
+сборок требует проверки условий каждого входящего компонента.
+
+LICENSE INQ
+
+LICENSE:
+
+This license grants any person who obtains a copy of this software and the accompanying documentation (hereinafter referred to as the "Software") permission to use the Software free of charge and without restriction, including the unlimited rights to use, copy, modify, supplement, publish, distribute copies of the Software, and to permit persons to whom the Software is provided to do the same, subject to the following conditions:
+
+1. The above copyright notice and these terms must be included in all copies or substantial portions of the Software.
+
+2. THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND NON-INFRINGEMENT.
+
+IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY DAMAGES, LOSSES, OR OTHER CLAIMS ARISING FROM, CONNECTED WITH, OR CAUSED BY THE SOFTWARE OR ITS USE, WHETHER UNDER CONTRACT, TORT, OR OTHERWISE.
+
+Installer author: INQ
+Copyright © 2026

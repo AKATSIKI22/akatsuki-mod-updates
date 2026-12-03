@@ -1,0 +1,15 @@
+{
+  "Schema": 1,
+  "Product": "AKATSUKI MOD",
+  "Version": "1.2.0",
+  "GameVersions": [
+    "2.4.2.1"
+  ],
+  "PayloadUrl": "https://github.com/AKATSIKI22/akatsuki-mod-updates/releases/download/v1.2.0/AKATSUKI_MOD_Payload.zip",
+  "PayloadSha256": "35943f4a9a91cebde1e86ef4b8bd3b9fa8bb37644124fd8047fb4a3f009f780a",
+  "ScaleManifestUrl": "https://raw.githubusercontent.com/AKATSIKI22/akatsuki-mod-updates/main/channels/4k.json",
+  "InstallerUrl": "https://github.com/AKATSIKI22/akatsuki-mod-updates/releases/download/v1.2.0/AKATSUKI_MOD_1.2.0_Setup.exe",
+  "InstallerSha256": "14232c038e17dc2b6eb4f5679a45a6b49c34ec88cc2d99585fba6b9443486643",
+  "ReleaseNotes": "AKATSUKI MOD 1.2.0\n\n• Новые автономные установщики для ручного скачивания.\n• Обновление установленного набора отдельной кнопкой «Обновить».\n• Существующие настройки, варианты модов и масштаб 4K сохраняются.\n• Перед обновлением показываются изменения выпуска и кнопка поддержки автора.\n• Собственный канал AKATSUKI для встроенных компонентов и 4K; независимые источники модов также проверяются.\n• Обновление самого AKATSUKI с продолжением проверки той же папки игры.\n• Проверка контрольных сумм, запрет понижения версий, резервная копия и откат при ошибке.\n• Удалены сторонние соцссылки, донат-панель и запросы рейтинга донатеров.\n\nДля перехода с 1.1/1.1.1 один раз скачайте установщик 1.2.0, выберите папку игры и нажмите «Обновить». Повторно выбирать моды не требуется.\n",
+  "SupportUrl": "https://github.com/AKATSIKI22/akatsuki-mod-updates#support"
+}
